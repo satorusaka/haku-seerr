@@ -1,0 +1,138 @@
+{
+  "name": "satorusaka.seerr.trending.v1",
+  "report": {
+    "type": "object",
+    "required": [
+      "count",
+      "offer",
+      "items"
+    ],
+    "properties": {
+      "count": {
+        "type": "number"
+      },
+      "offer": {
+        "type": "array",
+        "maxItems": 1,
+        "items": {
+          "type": "object",
+          "required": [
+            "id",
+            "title",
+            "detail",
+            "poster",
+            "state",
+            "note"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "maxLength": 24
+            },
+            "title": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "detail": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "poster": {
+              "type": "string",
+              "maxLength": 200,
+              "format": "picture",
+              "nullable": true
+            },
+            "state": {
+              "type": "string",
+              "maxLength": 12,
+              "enum": [
+                "waiting",
+                "approved",
+                "downloading",
+                "partial",
+                "ready",
+                "declined",
+                "failed"
+              ],
+              "nullable": true
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 32
+            }
+          }
+        }
+      },
+      "items": {
+        "type": "array",
+        "maxItems": 20,
+        "items": {
+          "type": "object",
+          "required": [
+            "id",
+            "title",
+            "detail",
+            "poster",
+            "state",
+            "note"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "maxLength": 24
+            },
+            "title": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "detail": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "poster": {
+              "type": "string",
+              "maxLength": 200,
+              "format": "picture",
+              "nullable": true
+            },
+            "state": {
+              "type": "string",
+              "maxLength": 12,
+              "enum": [
+                "waiting",
+                "approved",
+                "downloading",
+                "partial",
+                "ready",
+                "declined",
+                "failed"
+              ],
+              "nullable": true
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 32
+            }
+          }
+        }
+      }
+    }
+  },
+  "actions": {
+    "request": {
+      "args": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 24
+          }
+        }
+      }
+    }
+  }
+}

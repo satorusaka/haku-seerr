@@ -1,0 +1,107 @@
+{
+  "name": "satorusaka.seerr.way.v1",
+  "report": {
+    "type": "object",
+    "required": [
+      "count",
+      "title",
+      "state",
+      "note",
+      "percent",
+      "still",
+      "items"
+    ],
+    "properties": {
+      "count": {
+        "type": "number"
+      },
+      "title": {
+        "type": "string",
+        "maxLength": 120
+      },
+      "state": {
+        "type": "string",
+        "maxLength": 12,
+        "enum": [
+          "waiting",
+          "approved",
+          "downloading",
+          "partial",
+          "ready",
+          "declined",
+          "failed"
+        ]
+      },
+      "note": {
+        "type": "string",
+        "maxLength": 48
+      },
+      "percent": {
+        "type": "number"
+      },
+      "still": {
+        "type": "string",
+        "maxLength": 200,
+        "format": "picture",
+        "nullable": true
+      },
+      "items": {
+        "type": "array",
+        "maxItems": 20,
+        "items": {
+          "type": "object",
+          "required": [
+            "title",
+            "detail",
+            "person",
+            "state",
+            "note",
+            "percent",
+            "poster"
+          ],
+          "properties": {
+            "title": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "detail": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "person": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "state": {
+              "type": "string",
+              "maxLength": 12,
+              "enum": [
+                "waiting",
+                "approved",
+                "downloading",
+                "partial",
+                "ready",
+                "declined",
+                "failed"
+              ]
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 48
+            },
+            "percent": {
+              "type": "number"
+            },
+            "poster": {
+              "type": "string",
+              "maxLength": 200,
+              "format": "picture",
+              "nullable": true
+            }
+          }
+        }
+      }
+    }
+  },
+  "actions": {}
+}
