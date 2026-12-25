@@ -1,0 +1,81 @@
+{
+  "name": "satorusaka.seerr.recent.v1",
+  "report": {
+    "type": "object",
+    "required": [
+      "count",
+      "title",
+      "person",
+      "at",
+      "still",
+      "items"
+    ],
+    "properties": {
+      "count": {
+        "type": "number"
+      },
+      "title": {
+        "type": "string",
+        "maxLength": 120
+      },
+      "person": {
+        "type": "string",
+        "maxLength": 64
+      },
+      "at": {
+        "type": "string",
+        "maxLength": 32,
+        "nullable": true
+      },
+      "still": {
+        "type": "string",
+        "maxLength": 200,
+        "format": "picture",
+        "nullable": true
+      },
+      "items": {
+        "type": "array",
+        "maxItems": 8,
+        "items": {
+          "type": "object",
+          "required": [
+            "title",
+            "state",
+            "note",
+            "poster"
+          ],
+          "properties": {
+            "title": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "state": {
+              "type": "string",
+              "maxLength": 12,
+              "enum": [
+                "waiting",
+                "approved",
+                "downloading",
+                "partial",
+                "ready",
+                "declined",
+                "failed"
+              ]
+            },
+            "note": {
+              "type": "string",
+              "maxLength": 24
+            },
+            "poster": {
+              "type": "string",
+              "maxLength": 200,
+              "format": "picture",
+              "nullable": true
+            }
+          }
+        }
+      }
+    }
+  },
+  "actions": {}
+}
