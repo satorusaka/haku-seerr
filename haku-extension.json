@@ -5,7 +5,7 @@
   "description": "Approve media requests and see what’s on the way, from your own Seerr.",
   "icon": "approval",
   "repository": "satorusaka/haku-seerr",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "credit": {
     "label": "TMDB",
     "url": "https://www.themoviedb.org"
@@ -14,7 +14,7 @@
     "serverMajor": 1,
     "haku": "0.2.0"
   },
-  "sdk": "0.4.0",
+  "sdk": "0.6.0",
   "iconFile": {
     "path": "release/icon.png",
     "sha256": "4a9fb0057870a46229d42fcd4225dd94cc83280b0438e9f7c89c8ff6d9f603bd"
@@ -22,15 +22,15 @@
   "widgets": [
     {
       "path": "release/satorusaka.seerr.pending.widget.json",
-      "sha256": "4d238da360c5a0ec7702a064af20b53dc70b837473ab599d0f85f351e4fd817a"
+      "sha256": "f05edc838c3ffb13baa9e7e0cd244723c3887d7020d0043740a907973607d812"
     },
     {
       "path": "release/satorusaka.seerr.problems.widget.json",
-      "sha256": "2a4febad0cc9da41c5fd0cdfc96efa7c8678e2517e8f715e78c077e00343d216"
+      "sha256": "50a3301667b18dcb75f61fd5ba4d0bb3c38fb6f6db227f1c3bc1830001265b0e"
     },
     {
       "path": "release/satorusaka.seerr.recent.widget.json",
-      "sha256": "7fb2bcea9bcabecac3217f8c0c44d5caed9b84330e363e371bbc2a94ed11664f"
+      "sha256": "90e83f24c8d4dd5fd78a039e9da11605201128be6abfbb0b3053bc2050723563"
     },
     {
       "path": "release/satorusaka.seerr.stats.widget.json",

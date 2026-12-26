@@ -31,7 +31,7 @@ export const quiet = (words: Words, points = 11, ink: 'secondary' | 'tertiary' =
 export const dotted = (first: WidgetRef, second: WidgetRef) => level(text(joined(' · ', first, second), 'body', { size: 11, lines: 1 }), 'tertiary')
 /** Words, then how long ago: "Sam · 20 min". The words are the first to shorten. */
 export const since = (words: WidgetRef, at: WidgetRef, ink: 'secondary' | 'tertiary' = 'tertiary') => stack({ axis: 'horizontal', align: 'baseline', justify: 'start', gap: 3 },
-  quiet(words, 11, ink), quiet('·', 11, ink), modify(value(at, { format: 'elapsed', level: ink, typography: size(11) }), layoutPriority(1)))
+  quiet(words, 11, ink), quiet('·', 11, ink), modify(value(at, { format: 'duration', direction: 'since', style: 'largest', level: ink, typography: size(11) }), layoutPriority(1)))
 export const count = (of: WidgetRef, points = 12) => value(of, { digits: 0, typography: size(points, 'medium') })
 
 export const heading = (glyph: Glyph, title: string, ...end: WidgetNode[]) => apart(8, line(6, level(icon(glyph, undefined, 16), 'secondary'), level(name(title), 'secondary')), ...end)
