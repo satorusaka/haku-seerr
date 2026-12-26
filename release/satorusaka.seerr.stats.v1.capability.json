@@ -1,0 +1,69 @@
+{
+  "name": "satorusaka.seerr.stats.v1",
+  "report": {
+    "type": "object",
+    "required": [
+      "pending",
+      "way",
+      "ready",
+      "declined",
+      "movies",
+      "shows",
+      "moviesShare",
+      "month",
+      "people"
+    ],
+    "properties": {
+      "pending": {
+        "type": "number"
+      },
+      "way": {
+        "type": "number"
+      },
+      "ready": {
+        "type": "number"
+      },
+      "declined": {
+        "type": "number"
+      },
+      "movies": {
+        "type": "number"
+      },
+      "shows": {
+        "type": "number"
+      },
+      "moviesShare": {
+        "type": "number"
+      },
+      "month": {
+        "type": "string",
+        "maxLength": 8
+      },
+      "people": {
+        "type": "array",
+        "maxItems": 4,
+        "items": {
+          "type": "object",
+          "required": [
+            "name",
+            "count",
+            "share"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "count": {
+              "type": "number"
+            },
+            "share": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    }
+  },
+  "actions": {}
+}

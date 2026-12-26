@@ -1,0 +1,93 @@
+{
+  "name": "satorusaka.seerr.pending.v1",
+  "report": {
+    "type": "object",
+    "required": [
+      "count",
+      "people",
+      "items"
+    ],
+    "properties": {
+      "count": {
+        "type": "number"
+      },
+      "people": {
+        "type": "string",
+        "maxLength": 160
+      },
+      "items": {
+        "type": "array",
+        "maxItems": 24,
+        "items": {
+          "type": "object",
+          "required": [
+            "id",
+            "title",
+            "detail",
+            "person",
+            "at",
+            "poster"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "maxLength": 24
+            },
+            "title": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "detail": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "person": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "at": {
+              "type": "string",
+              "maxLength": 32
+            },
+            "poster": {
+              "type": "string",
+              "maxLength": 200,
+              "format": "picture",
+              "nullable": true
+            }
+          }
+        }
+      }
+    }
+  },
+  "actions": {
+    "approve": {
+      "args": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 24
+          }
+        }
+      }
+    },
+    "decline": {
+      "args": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 24
+          }
+        }
+      }
+    }
+  }
+}
