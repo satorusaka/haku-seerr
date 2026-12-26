@@ -168,14 +168,18 @@ var __module = (() => {
   var serverKey = "server";
   var personKey = (id) => `user:${id}`;
   var server = (ctx) => (ctx.settings.address.includes("://") ? ctx.settings.address : `http://${ctx.settings.address}`).replace(/\/+$/, "");
-  async function get(ctx, path) {
+  async function get(ctx, path, read = JSON.parse) {
     const response = await ctx.fetch(`${server(ctx)}/api/v1${path}`, { headers: { "x-api-key": ctx.secret("apiKey") } });
     if (response.status === 401 || response.status === 403) throw ctx.keyRejected("Seerr doesn\u2019t know this key.");
     const location = response.headers.location;
     if (response.status >= 300 && response.status < 400 && location) {
       throw new Error(`This address forwards to another. Use ${new URL(location, server(ctx)).origin} instead.`);
     }
-    const found = response.ok ? await response.json().catch(() => void 0) : void 0;
+    let found;
+    try {
+      found = response.ok ? read(await response.text()) : void 0;
+    } catch {
+    }
     if (found !== void 0) return found;
     if (response.ok || response.status === 404) throw new Error("There\u2019s no Seerr at this address.");
     throw new Error(`Seerr answered ${response.status}.`);
@@ -201,7 +205,7 @@ var __module = (() => {
       forget: () => kept2.clear()
     };
   }
-  var patience = 6 * second;
+  var patience = 4 * second;
   var within = (work) => Promise.race([work, new Promise((done) => setTimeout(() => done(void 0), patience))]);
   var page = (ctx, query) => get(ctx, `/request?sort=added&${query}`);
   var newest = 100;
@@ -251,6 +255,19 @@ var __module = (() => {
   var kept = 400;
   var lookups = 24;
   var misses = /* @__PURE__ */ new Map();
+  var waits = (key, now) => {
+    const miss = misses.get(key);
+    return miss ? now - miss.at < Math.min(30, 2 ** (miss.times - 2)) * minute : false;
+  };
+  var hurries = 0;
+  function detailsOf(text) {
+    const end = text.indexOf(',"credits":{');
+    if (end > 0) try {
+      return JSON.parse(`${text.slice(0, end)}}`);
+    } catch {
+    }
+    return JSON.parse(text);
+  }
   var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   function dayOf(date, now) {
     const [year, month, of] = date.split("-").map(Number);
@@ -275,30 +292,43 @@ var __module = (() => {
       const title = known[key];
       return !title || ctx.now() - title.at > (title.out && Date.parse(title.out.date) > ctx.now() ? day : 14 * day);
     };
-    const missing = [...new Map(wanted.map((media2) => [titleKey(media2), media2])).entries()].filter(([key]) => stale(key) && ctx.now() - (misses.get(key) ?? -Infinity) > 5 * minute).slice(0, lookups);
+    const lacking = [...new Map(wanted.map((media2) => [titleKey(media2), media2])).entries()].filter(([key]) => stale(key) && !waits(key, ctx.now()));
+    const missing = lacking.slice(0, lookups);
     if (!missing.length) return;
-    const named = [];
-    await within(Promise.all(missing.map(async ([key, { mediaType, tmdbId }]) => {
-      try {
-        const details = await get(ctx, `/${mediaType}/${tmdbId}`);
-        named.push([key, {
-          name: cut(details.title || details.name || "Untitled", 120),
-          year: yearOf(details.releaseDate ?? details.firstAirDate),
-          poster: details.posterPath ?? null,
-          backdrop: details.backdropPath ?? null,
-          out: outOf(mediaType, details),
-          at: ctx.now()
-        }]);
-      } catch {
-        misses.set(key, ctx.now());
+    const named = [], waiting = [...missing];
+    let answered = 0, over = false;
+    const look = async () => {
+      for (let next = waiting.shift(); next && !over; next = waiting.shift()) {
+        const [key, { mediaType, tmdbId }] = next;
+        try {
+          const details = await get(ctx, `/${mediaType}/${tmdbId}`, detailsOf);
+          named.push([key, {
+            name: cut(details.title || details.name || "Untitled", 120),
+            year: yearOf(details.releaseDate ?? details.firstAirDate),
+            poster: details.posterPath ?? null,
+            backdrop: details.backdropPath ?? null,
+            out: outOf(mediaType, details),
+            at: ctx.now()
+          }]);
+          misses.delete(key);
+        } catch (error) {
+          if (over) return;
+          misses.set(key, { at: ctx.now(), times: (misses.get(key)?.times ?? 0) + 1 });
+          ctx.log("warn", `No title for ${mediaType} ${tmdbId}: ${error.message}`);
+        }
+        answered++;
       }
-    })));
+    };
+    await within(Promise.all([look(), look(), look()]));
+    over = true;
+    if (answered === lacking.length) hurries = 0;
+    else if (hurries++ < 6) await ctx.resources.reload();
     if (!named.length) return;
-    const all = Object.entries({ ...known, ...Object.fromEntries(named) });
+    const all = Object.entries({ ...titles, ...Object.fromEntries(named) });
     titles = Object.fromEntries(all.sort(([, a], [, b]) => b.at - a.at).slice(0, kept));
     await ctx.store.set("titles", titles);
   }
-  var titleOf = (media2) => titles?.[titleKey(media2)] ?? { name: media2.mediaType === "movie" ? "Movie" : "Show", year: "", poster: null, backdrop: null, out: null, at: 0 };
+  var titleOf = (media2) => titles?.[titleKey(media2)] ?? { name: misses.has(titleKey(media2)) ? "Unknown title" : "Loading\u2026", year: "", poster: null, backdrop: null, out: null, at: 0 };
   function seasonsOf(numbers) {
     const sorted = numbers.filter((number) => number > 0).sort((a, b) => a - b);
     if (!sorted.length) return numbers.length ? "Specials" : "Show";

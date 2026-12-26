@@ -69,7 +69,7 @@ test('a waiting request has its title, poster and person, and never an email', a
 test('a title that can’t be read doesn’t hide its request', async () => {
   await using module = await start([request(7, 1, media(999, 2))])
   await module.catalog()
-  assert.equal(value(await module.refresh(['server']), 'seerr.pending').items[0].title, 'Movie')
+  assert.equal(value(await module.refresh(['server']), 'seerr.pending').items[0].title, 'Unknown title')
 })
 
 test('says how far each request has come, the one closest to done first', async () => {
@@ -154,4 +154,38 @@ test('no trending titles doesn’t hide a person’s requests', async () => {
   const reports = await module.refresh(['user:2'])
   assert.equal(value(reports, 'seerr.trending', 'user:2'), null)
   assert.equal(value(reports, 'seerr.recent', 'user:2').count, 1)
+})
+
+const later = (ms: number) => new Promise(done => setTimeout(done, ms))
+test('slow titles don’t hold up the rest, and are read again soon', async () => {
+  const slow = new Set(['601'])
+  await using module = await startModule({ settings: { address: '192.168.1.20:5055', apiKey: 'made-up-key' }, now, respond: async ({ url }) => {
+    const path = url.pathname.replace('/api/v1', '')
+    if (path === '/movie/601' && slow.delete('601')) await later(6000)
+    return Response.json(path === '/movie/601' ? { title: 'Kestrel' } : path === '/request/count' ? { pending: 1, processing: 0, available: 0, completed: 0, declined: 0, movie: 1, tv: 0, total: 1 }
+      : path === '/request' ? pageOf(url.searchParams.get('filter') === 'failed' ? [] : [waiting]) : path === '/user' ? pageOf([sam]) : path === '/issue' ? pageOf([]) : {})
+  } })
+  await module.catalog()
+  assert.equal(value(await module.refresh(['server']), 'seerr.pending').items[0].title, 'Loading…')
+  assert.equal(module.reloads, 1)
+  module.advance(10_000)
+  assert.equal(value(await module.refresh(['server']), 'seerr.pending').items[0].title, 'Kestrel')
+  assert.equal(module.reloads, 1)
+})
+
+test('a title that failed is tried again within a minute', async () => {
+  let fail = true
+  await using module = await start([waiting], {}, ({ url }) => url.pathname.endsWith('/movie/601') && fail ? Response.json({}, { status: 500 }) : undefined)
+  await module.catalog()
+  assert.equal(value(await module.refresh(['server']), 'seerr.pending').items[0].title, 'Unknown title')
+  fail = false
+  module.advance(31_000)
+  assert.equal(value(await module.refresh(['server']), 'seerr.pending').items[0].title, 'Kestrel')
+})
+
+test('reads a title without its cast and crew', async () => {
+  await using module = await start([waiting], {}, ({ url }) => url.pathname.endsWith('/movie/601')
+    ? new Response('{"title":"Kestrel","releaseDate":"2026-10-02","posterPath":"/k.jpg","credits":{"cast":[not worth reading]}}', { status: 200 }) : undefined)
+  await module.catalog()
+  assert.equal(value(await module.refresh(['server']), 'seerr.pending').items[0].title, 'Kestrel')
 })

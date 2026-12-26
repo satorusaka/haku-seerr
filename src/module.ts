@@ -33,14 +33,16 @@ const personKey = (id: number) => `user:${id}`
 
 const server = (ctx: Context) => (ctx.settings.address.includes('://') ? ctx.settings.address : `http://${ctx.settings.address}`).replace(/\/+$/, '')
 
-async function get<T>(ctx: Context, path: string): Promise<T> {
+/** `read`: takes the answer apart, for one with much more in it than is needed. */
+async function get<T>(ctx: Context, path: string, read: (text: string) => T = JSON.parse): Promise<T> {
   const response = await ctx.fetch(`${server(ctx)}/api/v1${path}`, { headers: { 'x-api-key': ctx.secret('apiKey') } })
   if (response.status === 401 || response.status === 403) throw ctx.keyRejected('Seerr doesn’t know this key.')
   const location = response.headers.location
   if (response.status >= 300 && response.status < 400 && location) {
     throw new Error(`This address forwards to another. Use ${new URL(location, server(ctx)).origin} instead.`)
   }
-  const found = response.ok ? await response.json<T>().catch(() => undefined) : undefined
+  let found: T | undefined
+  try { found = response.ok ? read(await response.text()) : undefined } catch {}
   if (found !== undefined) return found
   if (response.ok || response.status === 404) throw new Error('There’s no Seerr at this address.')
   throw new Error(`Seerr answered ${response.status}.`)
@@ -68,7 +70,7 @@ function remembered<T>(ms: number, read: (ctx: Context, key: string) => Promise<
 }
 
 /** Titles and posters come through Seerr from The Movie Database, which may be slow. The rest doesn't wait for them. */
-const patience = 6 * second
+const patience = 4 * second
 const within = <T>(work: Promise<T>) => Promise.race([work, new Promise<undefined>(done => setTimeout(() => done(undefined), patience))])
 
 const page = (ctx: Context, query: string) => get<Page<Request>>(ctx, `/request?sort=added&${query}`)
@@ -129,7 +131,18 @@ const titleKey = ({ mediaType, tmdbId }: Pick<Media, 'mediaType' | 'tmdbId'>) =>
 const kept = 400
 /** The most titles one refresh asks for. The rest follow at the next one. */
 const lookups = 24
-const misses = new Map<string, number>()
+/** Titles that couldn't be read: when, and how often in a row. */
+const misses = new Map<string, { at: number; times: number }>()
+/** Tries again after half a minute, one, two, and so on up to half an hour. */
+const waits = (key: string, now: number) => { const miss = misses.get(key); return miss ? now - miss.at < Math.min(30, 2 ** (miss.times - 2)) * minute : false }
+/** How often in a row Haku was asked to come back early for titles there was no time for. Seerr keeps finding them meanwhile. */
+let hurries = 0
+/** The cast, the crew and where to watch are most of a title's few hundred KB, and come after everything used here. */
+function detailsOf(text: string): Details {
+  const end = text.indexOf(',"credits":{')
+  if (end > 0) try { return JSON.parse(`${text.slice(0, end)}}`) } catch {}
+  return JSON.parse(text)
+}
 
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 /** "14 Jan", or "14 Jan 2028" in another year. */
@@ -154,28 +167,41 @@ async function name(ctx: Context, wanted: Media[]) {
   titles ??= await ctx.store.get<Titles>('titles') ?? {}
   const known = titles
   const stale = (key: string) => { const title = known[key]; return !title || ctx.now() - title.at > (title.out && Date.parse(title.out.date) > ctx.now() ? day : 14 * day) }
-  const missing = [...new Map(wanted.map(media => [titleKey(media), media])).entries()]
-    .filter(([key]) => stale(key) && ctx.now() - (misses.get(key) ?? -Infinity) > 5 * minute).slice(0, lookups)
+  const lacking = [...new Map(wanted.map(media => [titleKey(media), media])).entries()].filter(([key]) => stale(key) && !waits(key, ctx.now()))
+  const missing = lacking.slice(0, lookups)
   if (!missing.length) return
-  const named: [string, Title][] = []
-  await within(Promise.all(missing.map(async ([key, { mediaType, tmdbId }]) => {
-    try {
-      const details = await get<Details>(ctx, `/${mediaType}/${tmdbId}`)
-      named.push([key, {
-        name: cut(details.title || details.name || 'Untitled', 120), year: yearOf(details.releaseDate ?? details.firstAirDate), poster: details.posterPath ?? null, backdrop: details.backdropPath ?? null,
-        out: outOf(mediaType, details), at: ctx.now(),
-      }])
-    } catch {
-      misses.set(key, ctx.now())
+  const named: [string, Title][] = [], waiting = [...missing]
+  let answered = 0, over = false
+  const look = async () => {
+    for (let next = waiting.shift(); next && !over; next = waiting.shift()) {
+      const [key, { mediaType, tmdbId }] = next
+      try {
+        const details = await get(ctx, `/${mediaType}/${tmdbId}`, detailsOf)
+        named.push([key, {
+          name: cut(details.title || details.name || 'Untitled', 120), year: yearOf(details.releaseDate ?? details.firstAirDate), poster: details.posterPath ?? null, backdrop: details.backdropPath ?? null,
+          out: outOf(mediaType, details), at: ctx.now(),
+        }])
+        misses.delete(key)
+      } catch (error) {
+        if (over) return
+        misses.set(key, { at: ctx.now(), times: (misses.get(key)?.times ?? 0) + 1 })
+        ctx.log('warn', `No title for ${mediaType} ${tmdbId}: ${(error as Error).message}`)
+      }
+      answered++
     }
-  })))
+  }
+  // Haku sends four requests at once, also ones a call left behind. The fourth stays free for the next refresh.
+  await within(Promise.all([look(), look(), look()]))
+  over = true
+  if (answered === lacking.length) hurries = 0
+  else if (hurries++ < 6) await ctx.resources.reload()
   if (!named.length) return
-  const all = Object.entries({ ...known, ...Object.fromEntries(named) })
+  const all = Object.entries({ ...titles, ...Object.fromEntries(named) })
   titles = Object.fromEntries(all.sort(([, a], [, b]) => b.at - a.at).slice(0, kept))
   await ctx.store.set('titles', titles)
 }
 const titleOf = (media: Media): Title => titles?.[titleKey(media)]
-  ?? { name: media.mediaType === 'movie' ? 'Movie' : 'Show', year: '', poster: null, backdrop: null, out: null, at: 0 }
+  ?? { name: misses.has(titleKey(media)) ? 'Unknown title' : 'Loading…', year: '', poster: null, backdrop: null, out: null, at: 0 }
 
 /** "Season 2", "Seasons 1 and 2", "4 seasons". */
 function seasonsOf(numbers: number[]) {
