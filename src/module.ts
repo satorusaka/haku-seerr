@@ -325,7 +325,12 @@ const sensors = [
   { key: 'way', label: 'Requests on the way', icon: 'downloading', count: ({ counts, failedCount }: Requests) => counts.processing + failedCount },
 ]
 
-export const { catalog, refresh, invoke } = defineRuntimeModule<Settings>({
+export const { identify, catalog, refresh, invoke } = defineRuntimeModule<Settings>({
+  async identify(ctx) {
+    const { version, commitTag } = await (await ctx.fetch(`${server(ctx)}/api/v1/status`)).json<{ version?: string; commitTag?: string }>()
+    return version && commitTag ? `Seerr ${version}` : null
+  },
+
   async catalog(ctx) {
     list.forget()
     const [from] = await Promise.all([list.get(ctx), requests.get(ctx)])

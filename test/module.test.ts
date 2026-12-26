@@ -189,3 +189,12 @@ test('reads a title without its cast and crew', async () => {
   await module.catalog()
   assert.equal(value(await module.refresh(['server']), 'seerr.pending').items[0].title, 'Kestrel')
 })
+
+test('the Test button names Seerr, and sends nothing of the Owner’s', async () => {
+  const answering = (answer: () => Response) => startModule({ settings: { address: '192.168.1.20:5055', apiKey: 'made-up-key' }, now, respond: ({ url }) => url.pathname === '/api/v1/status' ? answer() : new Response('', { status: 404 }) })
+  await using module = await answering(() => Response.json({ version: '3.5.2', commitTag: '18a90b4', updateAvailable: false, commitsBehind: 0, restartRequired: false }))
+  assert.equal(await module.identify('address'), 'Seerr 3.5.2')
+  assert.ok(module.requests.length === 1 && module.requests.every(({ method, headers }) => method === 'GET' && !headers.authorization && !headers['x-api-key'] && !headers['x-emby-token'] && !headers['x-plex-token']))
+  await using other = await answering(() => new Response('<html>'))
+  await rejects(other.identify('address'), /no .+ at this address/)
+})
