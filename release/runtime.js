@@ -21,6 +21,7 @@ var __module = (() => {
   var module_exports = {};
   __export(module_exports, {
     catalog: () => catalog,
+    identify: () => identify,
     invoke: () => invoke,
     refresh: () => refresh
   });
@@ -449,7 +450,11 @@ var __module = (() => {
     { key: "pending", label: "Requests to approve", icon: "approval", count: ({ counts }) => counts.pending },
     { key: "way", label: "Requests on the way", icon: "downloading", count: ({ counts, failedCount }) => counts.processing + failedCount }
   ];
-  var { catalog, refresh, invoke } = defineRuntimeModule({
+  var { identify, catalog, refresh, invoke } = defineRuntimeModule({
+    async identify(ctx) {
+      const { version, commitTag } = await (await ctx.fetch(`${server(ctx)}/api/v1/status`)).json();
+      return version && commitTag ? `Seerr ${version}` : null;
+    },
     async catalog(ctx) {
       list2.forget();
       const [from] = await Promise.all([list2.get(ctx), requests.get(ctx)]);
