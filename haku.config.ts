@@ -1,5 +1,6 @@
 import { defineExtension } from 'haku-sdk/extension'
 import { pending, problems, recent, stats, trending, way } from './src/capabilities.ts'
+import { complications } from './src/complications.ts'
 import pendingWidget from './src/pending.ts'
 import problemsWidget from './src/problems.ts'
 import recentWidget from './src/recent.ts'
@@ -14,9 +15,10 @@ export default defineExtension({
   icon: 'approval',
   iconFile: 'icon.png',
   repository: 'satorusaka/haku-seerr',
-  version: '1.0.2',
-  haku: '0.2.0',
+  version: '1.1.0',
+  haku: '0.3.0',
   widgets: [pendingWidget, wayWidget, recentWidget, statsWidget, problemsWidget, trendingWidget],
+  complications,
   capabilities: [pending, way, recent, stats, problems, trending],
   credit: { label: 'TMDB', url: 'https://www.themoviedb.org' },
   settings: [
