@@ -5,16 +5,16 @@
   "description": "Approve media requests and see what’s on the way, from your own Seerr.",
   "icon": "approval",
   "repository": "satorusaka/haku-seerr",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "credit": {
     "label": "TMDB",
     "url": "https://www.themoviedb.org"
   },
   "compatibility": {
     "serverMajor": 1,
-    "haku": "0.2.0"
+    "haku": "0.3.0"
   },
-  "sdk": "0.7.0",
+  "sdk": "0.8.0",
   "iconFile": {
     "path": "release/icon.png",
     "sha256": "4a9fb0057870a46229d42fcd4225dd94cc83280b0438e9f7c89c8ff6d9f603bd"
@@ -43,6 +43,12 @@
     {
       "path": "release/satorusaka.seerr.way.widget.json",
       "sha256": "6e7bff8fa6769b31494b2b046d64677b0d3ecaf73f4c9809819c496fdccc3605"
+    }
+  ],
+  "complications": [
+    {
+      "path": "release/satorusaka.seerr.way-reading.complication.json",
+      "sha256": "ac063bc3418f98114b0e6a54a7b92bf708af25597a81c2a92fbccb0c96967aed"
     }
   ],
   "capabilities": [

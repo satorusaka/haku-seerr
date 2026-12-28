@@ -15,6 +15,8 @@ On the way and Recent requests show everyone's requests, or one person's. Trendi
 
 The numbers waiting, on the way and reported are sensors, with history.
 
+Full pages can show the request closest to done, and how far it is.
+
 ## Set it up
 
 1. In Seerr, open **Settings › General** (`/settings/main`) and copy the API key.
@@ -44,6 +46,7 @@ Needs Node 24. `npm install` brings [haku-sdk](https://github.com/satorusaka/Hak
 | `src/module.ts` | The module Haku runs in its sandbox: Seerr's API to reports |
 | `src/capabilities.ts` | What the module reports to the six widgets |
 | `src/pending.ts`, `src/way.ts`, `src/recent.ts`, `src/stats.ts`, `src/problems.ts`, `src/trending.ts` | The widgets; `src/parts.ts` holds what they share |
+| `src/complications.ts` | The small readings for full pages |
 | `release/`, `haku-extension.json` | What Haku installs. Generated: run `npm run build` |
 
 Tested with Seerr 3.5.2.
