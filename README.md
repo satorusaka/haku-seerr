@@ -4,12 +4,12 @@ A Haku extension that shows the movies and shows people asked for in your own [S
 
 ![The widgets](docs/widgets-dark.png)
 
-- **Waiting for approval** (2×1, 2×2, 4×2, 4×4): requests nobody has answered. Turn on **Allow approve and decline** in the widget's settings for the buttons. Decline acts on a second tap.
-- **On the way** (2×2, 4×2, 4×4): approved but not all there yet, with download progress, or the date a movie comes out. Requests Radarr or Sonarr didn't take show here too.
+- **Waiting for approval** (2×1, 2×2, 4×2 to 4×8): requests nobody has answered. Turn on **Allow approve and decline** in the widget's settings for the buttons. Decline acts on a second tap.
+- **On the way** (2×2, 4×2 to 4×8): approved but not all there yet, with download progress, or the date a movie comes out. Requests Radarr or Sonarr didn't take show here too.
 - **Recent requests** (2×2, 4×2, 4×4): the latest ones, and what became of them.
 - **Request stats** (2×2, 4×2, 4×4): totals, movies and shows, and who asks most.
-- **Reported problems** (2×2, 4×2): what people said is wrong with a title. **Allow marking as fixed** adds a button that closes one, on a second tap.
-- **Trending** (2×2, 4×2, 4×4): what is popular now. **Allow requesting** adds a Request button, which acts on a second tap.
+- **Reported problems** (2×2, 4×2 to 4×6): what people said is wrong with a title. **Allow marking as fixed** adds a button that closes one, on a second tap.
+- **Trending** (2×2, 4×2 to 4×8): what is popular now. **Allow requesting** adds a Request button, which acts on a second tap.
 
 On the way and Recent requests show everyone's requests, or one person's. Trending asks as the person you pick, with their permissions and limits in Seerr. It asks for every season of a show.
 
