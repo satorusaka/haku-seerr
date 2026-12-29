@@ -20,15 +20,15 @@ const request = (height: number, tall: boolean) => (item: Item) => line(12, post
   wide(lines(2, name(item.title!, tall ? 14 : 13), ...(tall ? [quiet(item.detail!), since(item.person!, item.at!)] : [dotted(item.person!, item.detail!)]))),
   when(row(14, ...answers(item.id!, { shape: 'round', size: 'small' })), allowed))
 
-const base = widget('satorusaka.seerr.pending', '1.0.1', 'Waiting for approval', [pending], {
+const base = widget('satorusaka.seerr.pending', '1.1.0', 'Waiting for approval', [pending], {
   '2x1': capsule(line(12, icon('approval', undefined, 24), stack({ axis: 'vertical', align: 'start', gap: 0 },
     when(stack({ axis: 'horizontal', align: 'baseline', gap: 4 }, value(f('count'), { typography: size(15, 'medium') }), when(name('request', 15), is(f('count'), 1)), when(name('requests', 15), { field: f('count'), above: 1 })), something),
     when(quiet(f('people'), 12, 'secondary'), something), when(quiet('No requests', 13, 'secondary'), is(f('count'), 0))))),
   '2x2': column(0, empty, when(spread(6, heading('approval', 'To approve', count(f('count'))),
     first(f('items'), item => stack({ axis: 'vertical', align: 'stretch', gap: 0 }, ...beside(item.poster!, allowed, [name(item.title!, 13, 2), since(item.person!, item.at!)],
       [name(item.title!, 13, 3), quiet(item.person!), value(item.at!, { format: 'duration', direction: 'since', style: 'largest', level: 'tertiary', typography: size(11) })], row(8, ...answers(item.id!, { shape: 'wide', show: 'icon' })))))), something)),
-  '4x2': column(0, empty, when(column(4, heading('approval', 'To approve', pager()), pages(f('items'), most.pending, 41, request(40.5, false))), something)),
-  '4x4': column(0, empty, when(column(8, heading('approval', 'Waiting for approval', count(f('count'))), pages(f('items'), most.pending, 58, request(54, true))), something)),
+  '4x2..4x3': column(0, empty, when(column(4, heading('approval', 'To approve', pager()), pages(f('items'), most.pending, 41, request(40.5, false))), something)),
+  '4x4..4x8': column(0, empty, when(column(8, heading('approval', 'Waiting for approval', count(f('count'))), pages(f('items'), most.pending, 58, request(54, true))), something)),
 }, settings, palette)
 
 const item = (id: string, title: string, detail: string, person: string, at: string, art: number) => ({ id, title, detail, person, at, poster: `demo.picture.${art}` })

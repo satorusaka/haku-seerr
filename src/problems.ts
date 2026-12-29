@@ -13,9 +13,9 @@ const empty = nothing('thumb_up', 'No problems', f('count'))
 const kind = (item: Item) => stack({ axis: 'horizontal', align: 'center', gap: 0 }, ...([['subtitles', 'subtitles'], ['audio', 'volume_up'], ['video', 'videocam'], ['other', 'help']] as const)
   .map(([kind, glyph]) => when(paint(icon(glyph, undefined, 20), 'warn'), is(item.kind!, kind))))
 
-const base = widget('satorusaka.seerr.problems', '1.0.1', 'Reported problems', [problems], {
+const base = widget('satorusaka.seerr.problems', '1.1.0', 'Reported problems', [problems], {
   '2x2': column(0, empty, when(spread(4, heading('report', 'Problems'), value(f('count'), { typography: size(34, 'light') }), lines(2, name(f('title')), quiet(f('detail')))), something)),
-  '4x2': column(0, empty, when(column(4, heading('report', 'Reported problems', pager()), pages(f('items'), most.problems, 41, item => line(12, kind(item), wide(lines(2, name(item.title!), since(item.detail!, item.at!))),
+  '4x2..4x6': column(0, empty, when(column(4, heading('report', 'Reported problems', pager()), pages(f('items'), most.problems, 41, item => line(12, kind(item), wide(lines(2, name(item.title!), since(item.detail!, item.at!))),
     when(button(undefined, problems.action('fixed'), { label: 'Fixed', shape: 'pill', size: 'small', icon: 'check', confirm: true, args: { id: item.id! } }), allowed)))), something)),
 }, settings, palette)
 

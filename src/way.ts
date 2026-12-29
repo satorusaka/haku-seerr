@@ -11,10 +11,10 @@ const top = heading('downloading', 'On the way', count(f('count')))
 const request = (height: number, tall: boolean) => (item: Item) => line(12, poster(item.poster!, height, tall ? 6 : 4),
   wide(lines(3, name(item.title!, tall ? 14 : 13), ...(tall ? [dotted(item.detail!, item.person!)] : []), status(item), when(bar(item.percent!), some(item.percent!)))))
 
-const base = widget('satorusaka.seerr.way', '1.0.0', 'On the way', [way], {
+const base = widget('satorusaka.seerr.way', '1.1.0', 'On the way', [way], {
   '2x2': artwork(column(0, empty, when(spread(4, caption('downloading', 'On the way'), lines(3, name(f('title'), 15), quiet(f('note'), 11, 'secondary'), when(bar(f('percent'), 'white', 'track'), some(f('percent'))))), something)), { image: f('still'), fill: 'image', when: [something] }),
   '4x2': column(0, empty, when(column(4, top, scrolling(f('items'), most.way, 4, request(42, false))), something)),
-  '4x4': column(0, empty, when(column(6, top, scrolling(f('items'), most.way, 6, request(54, true))), something)),
+  '4x3..4x8': column(0, empty, when(column(6, top, scrolling(f('items'), most.way, 6, request(54, true))), something)),
 }, {}, palette)
 
 const item = (title: string, detail: string, person: string, state: string, note: string, percent: number, art: number) => ({ title, detail, person, state, note, percent, poster: `demo.picture.${art}` })

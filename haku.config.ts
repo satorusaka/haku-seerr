@@ -15,7 +15,7 @@ export default defineExtension({
   icon: 'approval',
   iconFile: 'icon.png',
   repository: 'satorusaka/haku-seerr',
-  version: '1.1.0',
+  version: '1.2.0',
   haku: '0.3.0',
   widgets: [pendingWidget, wayWidget, recentWidget, statsWidget, problemsWidget, trendingWidget],
   complications,
